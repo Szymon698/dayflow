@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="DAYFLOW">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="description" content="Dein persönliches Alltagssystem.">\n<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>DAYFLOW — Private Life OS</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--panel2:#1d1b17;--gold:#d5b875;--muted:#9c978b;--line:#302b20;--white:#f5f1e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(82px + env(safe-area-inset-bottom))}
+header{padding:24px 20px 14px;display:flex;justify-content:space-between;align-items:center} .brand{font-size:21px;letter-spacing:4px;font-weight:700;color:var(--gold)}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:5px}
+main{padding:0 16px;max-width:680px;margin:auto}.hello{font-size:27px;font-weight:650;margin:20px 4px 5px}.sub{color:var(--muted);margin:0 4px 20px;font-size:13px}
+.card{background:linear-gradient(145deg,#191814,#111);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}.card h2{font-size:14px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#1b1915;border:1px solid var(--line);border-radius:14px;padding:15px}.stat strong{font-size:25px;display:block;color:var(--gold)}.stat span{font-size:11px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #29251f}.row:last-child{border:0}.muted{color:var(--muted);font-size:12px}.empty{color:var(--muted);font-size:13px;padding:10px 0}
+button,.btn{border:1px solid #6c5932;background:#211d14;color:var(--gold);padding:11px 14px;border-radius:12px;font-weight:600;font-size:13px;cursor:pointer}button.primary{background:var(--gold);color:#14110a;border:0;width:100%;padding:14px}.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick button{text-align:left;min-height:54px}
+nav{position:fixed;bottom:0;left:0;right:0;padding:9px 7px calc(9px + env(safe-area-inset-bottom));background:#101010ee;border-top:1px solid var(--line);display:flex;justify-content:space-around;backdrop-filter:blur(16px);z-index:5}
+nav button{background:transparent;border:0;color:var(--muted);padding:8px 7px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:55px}nav button.active{color:var(--gold)}nav b{font-size:18px;font-weight:400}
+input,textarea,select{width:100%;background:#0d0d0d;color:var(--white);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;margin:5px 0 12px}label{font-size:12px;color:var(--muted)}.formtitle{font-size:22px;margin:12px 0;color:var(--gold)}
+.pill{font-size:10px;color:var(--gold);border:1px solid #65532f;border-radius:20px;padding:4px 8px}.danger{color:#d98e80;background:#211512;border-color:#694038}
+small{color:var(--muted)}.notice{font-size:12px;line-height:1.5;color:var(--muted);background:#191712;padding:12px;border-radius:12px}
+</style>
+</head>
+<body>
+<header><div><div class="brand">DAYFLOW.</div><div class="eyebrow">YOUR PERSONAL LIFE SYSTEM</div></div><span class="pill">PRIVATE EDITION</span></header>
+<main id="app"></main>
+<nav>
+<button data-tab="home" class="active"><b>⌂</b>Home</button>
+<button data-tab="calendar"><b>▦</b>Kalender</button>
+<button data-tab="tasks"><b>✓</b>Aufgaben</button>
+<button data-tab="inbox"><b>✉</b>Inbox</button>
+<button data-tab="more"><b>⋯</b>Mehr</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s), today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let data; try { data=JSON.parse(localStorage.getItem('dayflow-v1')||'{"events":[],"tasks":[],"notes":[]}'); } catch { data={events:[],tasks:[],notes:[]}; }
+let tab='home';
+function save(){localStorage.setItem('dayflow-v1',JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateDE(d){return new Date(d+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}
+function shell(content){$('#app').innerHTML=content}
+function render(){
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+if(tab==='home'){
+let todayEvents=data.events.filter(x=>x.date===today()).sort((a,b)=>a.time.localeCompare(b.time));
+let open=data.tasks.filter(x=>!x.done);
+shell(`<div class="hello">Guten Tag.</div><p class="sub">${dateDE(today())} · Schön, dass du da bist.</p>
+<div class="stats"><div class="stat"><strong>${todayEvents.length}</strong><span>Termine heute</span></div><div class="stat"><strong>${open.length}</strong><span>Offene Aufgaben</span></div></div>
+<section class="card"><h2>Dein Tag</h2>${todayEvents.length?todayEvents.map(e=>`<div class="row"><span>${esc(e.title)}</span><span class="muted">${esc(e.time)}</span></div>`).join(''):'<div class="empty">Noch keine Termine für heute.</div>'}</section>
+<section class="card"><h2>Schnellzugriff</h2><div class="quick"><button onclick="newEvent()">＋ Termin eintragen</button><button onclick="newTask()">✓ Aufgabe notieren</button><button onclick="newNote()">✎ Notiz erfassen</button><button onclick="switchTab('inbox')">✉ Gmail ansehen</button></div></section>
+<section class="card"><h2>DAYFLOW Hinweis</h2><p class="muted">Ein kleiner Schritt reicht. Trag zuerst ein, was heute wirklich wichtig ist.</p></section>`);
+}else if(tab==='calendar'){
+let ev=data.events.map((e,i)=>({...e,_index:i})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+shell(`<div class="formtitle">Kalender</div><button onclick="newEvent()">＋ Termin hinzufügen</button><section class="card"><h2>Alle Termine</h2>${ev.length?ev.map((e,i)=>`<div class="row"><div><strong>${esc(e.title)}</strong><div class="muted">${dateDE(e.date)} · ${esc(e.time)}</div>${e.note?`<small>${esc(e.note)}</small>`:''}</div><button class="danger" onclick="removeItem('events',${e._index})">Löschen</button></div>`).join(''):'<div class="empty">Dein Kalender ist noch leer.</div>'}</section>`);
+}else if(tab==='tasks'){
+shell(`<div class="formtitle">Aufgaben</div><button onclick="newTask()">＋ Aufgabe hinzufügen</button><section class="card"><h2>Deine Liste</h2>${data.tasks.length?data.tasks.map((t,i)=>`<div class="row"><label style="display:flex;gap:10px;align-items:center;color:var(--white)"><input style="width:auto;margin:0" type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"><span style="${t.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(t.title)}</span></label><button class="danger" onclick="removeItem('tasks',${i})">×</button></div>`).join(''):'<div class="empty">Noch keine Aufgaben.</div>'}</section>`);
+}else if(tab==='inbox'){
+shell(`<div class="formtitle">Gmail Inbox</div><section class="card"><h2>Verbindung erforderlich</h2><p>Die Gmail-Inbox ist als nächster Integrationsschritt vorgesehen. Für den echten Zugriff braucht DAYFLOW eine sichere Google-Anmeldung und deine ausdrückliche Freigabe.</p><div class="notice">Diese erste Version liest keine E-Mails und speichert keine Google-Zugangsdaten. Bitte gib dein Passwort niemals direkt in DAYFLOW ein.</div></section>`);
+}else{
+shell(`<div class="formtitle">Mehr</div><section class="card"><h2>Notizen</h2><button onclick="newNote()">＋ Neue Notiz</button>${data.notes.map((n,i)=>`<div class="row"><span>${esc(n)}</span><button class="danger" onclick="removeItem('notes',${i})">×</button></div>`).join('')||'<div class="empty">Noch keine Notizen.</div>'}</section><section class="card"><h2>Datenschutz & Speicherung</h2><p class="muted">Deine Einträge werden in diesem Browser lokal auf diesem Gerät gespeichert. Noch gibt es keine Cloud-Synchronisierung.</p><button class="danger" onclick="if(confirm('Alle DAYFLOW-Daten auf diesem Gerät löschen?')){data={events:[],tasks:[],notes:[]};save()}">Alle Daten löschen</button></section>`);
+}}
+function switchTab(t){tab=t;render()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function modal(title,fields,submit){let box=document.createElement('section');box.className='card';box.innerHTML=`<h2>${title}</h2>${fields}<button class="primary" id="save">Speichern</button><button style="width:100%;margin-top:8px" onclick="render()">Abbrechen</button>`;$('#app').prepend(box);$('#save').onclick=submit}
+function newEvent(){modal('Neuer Termin',`<label>Titel</label><input id="f-title" placeholder="z. B. Zahnarzt" required><label>Datum</label><input id="f-date" type="date" value="${today()}"><label>Uhrzeit</label><input id="f-time" type="time" value="10:00"><label>Notiz (optional)</label><textarea id="f-note" placeholder="Details ..."></textarea>`,()=>{let title=$('#f-title').value.trim();if(!title)return alert('Bitte einen Titel eingeben.');data.events.push({title,date:$('#f-date').value,time:$('#f-time').value,note:$('#f-note').value});save()})}
+function newTask(){modal('Neue Aufgabe',`<label>Was möchtest du erledigen?</label><input id="f-title" placeholder="z. B. Milch kaufen">`,()=>{let title=$('#f-title').value.trim();if(!title)return;data.tasks.push({title,done:false});save()})}
+function newNote(){modal('Neue Notiz',`<label>Deine Notiz</label><textarea id="f-title" placeholder="Gedanke festhalten ..."></textarea>`,()=>{let v=$('#f-title').value.trim();if(v)data.notes.unshift(v);save()})}
+function removeItem(k,i){data[k].splice(i,1);save()}
+function toggleTask(i){data.tasks[i].done=!data.tasks[i].done;save()}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
