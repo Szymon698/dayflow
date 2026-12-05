@@ -1,1 +1,17 @@
-{"name":"DAYFLOW","short_name":"DAYFLOW","start_url":"./","display":"standalone","background_color":"#09090d","theme_color":"#09090d","description":"Your day, in flow."}
+{
+  "name": "DAYFLOW – Personal System",
+  "short_name": "DAYFLOW",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101013",
+  "theme_color": "#101013",
+  "description": "Dein persönliches System für Alltag und Fokus.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
